@@ -1,0 +1,8 @@
+# built and fetched files
+he_render.exe
+he_render.pdb
+obj/
+third_party/
+# from your own PSF player plugin: Sony's BIOS, never commit it
+hebios.bin
+__pycache__/
