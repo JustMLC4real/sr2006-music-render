@@ -8,11 +8,12 @@ It builds on [sr2006-music-rip](https://github.com/JustMLC4real/sr2006-music-rip
 
 ## What comes out
 
-Per track one FLAC, 48 kHz, 16-bit, stereo, with tags (title, track number, album, year):
+Per track one FLAC, 48 kHz, 16-bit, stereo, tagged with title, track number, album, artist, year and genre:
 
 - **Looping tracks:** the intro and one pass of the loop. The tags `LOOPSTART` and `LOOPLENGTH` (in samples) mark the loop, so a player that supports them plays the track endlessly and seamlessly, as the game does.
 - **Jingles:** once, until the reverb has died away.
-- With `--extended`, also a version to listen to straight through, in `extended/`: the intro, the loop twice and a 10-second fade.
+- Optionally also a version to listen to straight through, in `extended/`: the intro, the loop twice and a 10-second fade.
+- Optionally your own cover image embedded in every file. None comes with the tool.
 
 ## How exact
 
@@ -28,39 +29,38 @@ The game's own sound driver plays each song in Highly Experimental, the PS2 soun
 - [sr2006-music-rip](https://github.com/JustMLC4real/sr2006-music-rip) next to this folder (or its path in the `SR2006_RIP` environment variable).
 - Python 3.8 or newer with numpy: `py -m pip install numpy`.
 - The FLAC encoder on `PATH`, for example `winget install Xiph.FLAC`.
-- [foobar2000](https://www.foobar2000.org/) with the [PSF Decoder component (foo_input_psf)](https://www.foobar2000.org/components/view/foo_input_psf). Only its BIOS is used.
-- To build `he_render.exe`: [Zig](https://ziglang.org/) (`winget install zig.zig`) and git.
+- `he_render.exe` next to the script: download it from the [Releases](https://github.com/JustMLC4real/sr2006-music-render/releases) page, or build it yourself (below).
+- The PS2 BIOS from a PSF player plugin you installed yourself: [foobar2000](https://www.foobar2000.org/) with the [PSF Decoder component (foo_input_psf)](https://www.foobar2000.org/components/view/foo_input_psf), or the older foo_psf. Only its BIOS is used. The first render finds the plugin in the usual foobar2000 folders and makes `hebios.bin` by itself; if it is somewhere else, run `py bios.py "path\to\foo_input_psf.dll"` once.
 
-## Steps
+## Using the window
 
-1. Build the renderer (fetches its sources into `third_party\` the first time):
+1. Double-click `sr2006_music_render.py`, or run `py sr2006_music_render.py` without arguments.
+2. Choose the game folder and an output folder.
+3. Optionally change the album name and choose a cover image (JPEG or PNG), and tick the versions with two loops and a fade.
+4. Press **Start**. All eleven tracks take less than a minute.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-2. Make `hebios.bin` from your installed PSF plugin:
-
-```powershell
-py bios.py
-```
-
-It looks for foo_input_psf (or the older foo_psf) in the usual foobar2000 folders. You can also give the path of the DLL. It checks that the image is the one the reference renders used.
-
-3. Render:
+## Using the command line
 
 ```powershell
 py sr2006_music_render.py "path\to\game" -o "path\to\output"
 ```
 
-Options: `--tracks 1,8` for some tracks only, `--extended` for the versions with two loops and a fade. All eleven take less than a minute.
+Options: `--tracks 1,8` for some tracks only, `--extended` for the versions with two loops and a fade, `--album "name"` for the album tag (default `Sega Rally 2006`), `--cover image.jpg` to embed a front cover.
+
+## Building he_render.exe yourself
+
+Needs [Zig](https://ziglang.org/) (`winget install zig.zig`) and git. The script fetches the emulator core (psf2wav at a fixed commit) and zlib 1.3.1 into `third_party\` the first time:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `sr2006_music_render.py` | Renders the tracks and writes the FLAC files. |
-| `bios.py` | Cuts the BIOS image out of your PSF player plugin into `hebios.bin`. |
+| `sr2006_music_render.py` | Renders the tracks and writes the FLAC files; window and command line. |
+| `bios.py` | Cuts the BIOS image out of your PSF player plugin into `hebios.bin` (the render does this by itself when the file is missing). |
 | `build.ps1` | Builds `he_render.exe` with Zig. |
 | `engine/he_render.cpp` | Command-line renderer around the emulator core, with a register trace and a replay mode. |
 | `engine/patch_he.py` | Makes instrumented copies of three core files (the emulation itself is unchanged). |
@@ -73,6 +73,6 @@ Highly Experimental by Neill Corlett, maintained by Christopher Snowhill (kode54
 
 ## License
 
-GPL-3.0, because the emulator core it builds on is licensed under the GPL-3.0 (see `LICENSE`). The ripper and the extractor are separate projects under the MIT license.
+GPL-3.0, because the emulator core it builds on is licensed under the GPL-3.0 (see `LICENSE`). The ripper and the extractor are separate projects under the MIT license. Each release that includes `he_render.exe` also has a source archive with everything it was built from.
 
 The BIOS is Sony's and Sega Rally 2006 and its music are Sega's. Nothing of either is in this repository.

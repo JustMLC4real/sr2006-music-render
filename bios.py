@@ -8,6 +8,8 @@ renders were made with (checked with its SHA-256).
 
     python bios.py                     look for the plugin in the usual places
     python bios.py path\\to\\foo_input_psf.dll
+
+sr2006_music_render.py runs this by itself when hebios.bin is missing.
 """
 import glob
 import hashlib
@@ -62,27 +64,36 @@ def cut(data):
     return data[start:start + total] + b'\0' * (SIZE - total)
 
 
-def main():
-    paths = sys.argv[1:] or list(candidates())
+def make(paths=None, log=print):
+    """Write hebios.bin from the first plugin that holds a BIOS image.
+    -> path of hebios.bin. Raises RuntimeError if there is none."""
+    paths = list(paths) if paths else list(candidates())
     if not paths:
-        sys.exit('No PSF plugin found. Install foobar2000 with the PSF Decoder component (foo_input_psf), '
-                 'or give the path of foo_input_psf.dll.')
+        raise RuntimeError('No PSF plugin found. Install foobar2000 with the PSF Decoder component '
+                           '(foo_input_psf), or give the path of foo_input_psf.dll.')
     for path in paths:
         with open(path, 'rb') as f:
             img = cut(f.read())
         if img is None:
-            print(f'no BIOS image in {path}')
+            log(f'no BIOS image in {path}')
             continue
         digest = hashlib.sha256(img).hexdigest()
         with open(OUT, 'wb') as f:
             f.write(img)
         if digest == KNOWN:
-            print(f'wrote {OUT} from {path} (the expected image)')
+            log(f'BIOS: wrote {OUT} from {path} (the expected image)')
         else:
-            print(f'wrote {OUT} from {path}, but it is not the image the reference renders used '
-                  f'(SHA-256 {digest}); the output may differ from them')
-        return
-    sys.exit('None of the files held a BIOS image.')
+            log(f'BIOS: wrote {OUT} from {path}, but it is not the image the reference renders used '
+                f'(SHA-256 {digest}); the output may differ from them')
+        return OUT
+    raise RuntimeError('None of the files held a BIOS image.')
+
+
+def main():
+    try:
+        make(sys.argv[1:])
+    except RuntimeError as err:
+        sys.exit(str(err))
 
 
 if __name__ == '__main__':
