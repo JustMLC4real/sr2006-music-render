@@ -19,17 +19,18 @@
 // Writes <frames> stereo frames of signed 16-bit little-endian PCM at the
 // SPU2's native 48000 Hz. The whole render goes into one buffer, so the result
 // does not depend on any chunk size. Based on psf2wav (mitsuman), which is
-// based on foo_psf (kode54).
+// based on foo_psf (kode54). Built against kode54's highly_experimental and
+// psflib (see build.ps1).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
 
 extern "C" {
-#include "Highly_Experimental/Core/psx.h"
-#include "Highly_Experimental/Core/iop.h"
-#include "Highly_Experimental/Core/spu.h"
-#include "Highly_Experimental/Core/bios.h"
+#include "highly_experimental/Core/psx.h"
+#include "highly_experimental/Core/iop.h"
+#include "highly_experimental/Core/spu.h"
+#include "highly_experimental/Core/bios.h"
 #include "psflib/psflib.h"
 #include "psflib/psf2fs.h"
 extern FILE *he_trace_file;
@@ -42,13 +43,13 @@ extern FILE *he_probe_file;
 extern unsigned long long he_probe_next, he_probe_step, he_probe_left;
 }
 
-static void *f_open(const char *uri) { return fopen(uri, "rb"); }
+static void *f_open(void *, const char *uri) { return fopen(uri, "rb"); }
 static size_t f_read(void *b, size_t s, size_t c, void *h) { return fread(b, s, c, (FILE *)h); }
 static int f_seek(void *h, int64_t o, int w) { return fseek((FILE *)h, (long)o, w); }
 static int f_close(void *h) { return fclose((FILE *)h); }
 static long f_tell(void *h) { return ftell((FILE *)h); }
 
-static const psf_file_callbacks fs = {"\\/|:", f_open, f_read, f_seek, f_close, f_tell};
+static const psf_file_callbacks fs = {"\\/|:", 0, f_open, f_read, f_seek, f_close, f_tell};
 
 static int EMU_CALL readfile(void *ctx, const char *path, int offset, char *buffer, int length) {
   return psf2fs_virtual_readfile(ctx, path, offset, buffer, length);
@@ -117,13 +118,13 @@ int main(int argc, char **argv) {
   bios_set_image(bios, (uint32)bsize);
   if (psx_init() != 0) { fprintf(stderr, "psx_init failed\n"); return 1; }
 
-  int ver = psf_load(psf_path, &fs, 0, 0, 0, 0, 0, 0);
+  int ver = psf_load(psf_path, &fs, 0, 0, 0, 0, 0, 0, 0, 0);
   if (ver != 2) { fprintf(stderr, "not a PSF2 file (%d): %s\n", ver, psf_path); return 1; }
 
   void *state = calloc(1, psx_get_state_size(2));
   psx_clear_state(state, 2);
   void *vfs = psf2fs_create();
-  if (psf_load(psf_path, &fs, 2, psf2fs_load_callback, vfs, info_cb, 0, 0) < 0) {
+  if (psf_load(psf_path, &fs, 2, psf2fs_load_callback, vfs, info_cb, 0, 0, 0, 0) < 0) {
     fprintf(stderr, "invalid PSF2 file: %s\n", psf_path);
     return 1;
   }

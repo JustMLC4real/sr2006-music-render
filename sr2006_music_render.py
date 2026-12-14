@@ -37,7 +37,7 @@ import wave
 
 import numpy as np
 
-__version__ = '1.1.0'
+__version__ = '1.2.0'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

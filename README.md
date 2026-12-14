@@ -49,7 +49,7 @@ Options: `--tracks 1,8` for some tracks only, `--extended` for the versions with
 
 ## Building he_render.exe yourself
 
-Needs [Zig](https://ziglang.org/) (`winget install zig.zig`) and git. The script fetches the emulator core (psf2wav at a fixed commit) and zlib 1.3.1 into `third_party\` the first time:
+Needs [Zig](https://ziglang.org/) (`winget install zig.zig`) and git. The script fetches the emulator core and psflib (kode54's repositories, at fixed commits) and zlib 1.3.1 into `third_party\` the first time:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
@@ -69,7 +69,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 ## The emulator core
 
-Highly Experimental by Neill Corlett, maintained by Christopher Snowhill (kode54), as included in [psf2wav](https://github.com/mitsuman/psf2wav) at a fixed commit: the core as of February 2014 (`kode54/Highly_Experimental` commit `ccffd7b`). kode54's later changes to the emulation (a mute control, 2016, and a workaround for *Dragon Ball: Final Bout*, 2020, that ignores a key-off within one sample of its key-on) do not change these songs: the driver's shortest key-on to key-off is 7.6 samples in all eleven. One operation in the core has undefined behaviour in C (a shift in `render_noise`); `patch_he.py` pins it to what kode54's x86 builds do.
+Highly Experimental by Neill Corlett, maintained by Christopher Snowhill (kode54): his current version ([`losnoco/highly_experimental`](https://bitbucket.org/losnoco/highly_experimental)), the same one foo_input_psf uses, with his [psflib](https://bitbucket.org/losnoco/psflib). `he_render` started from [psf2wav](https://github.com/mitsuman/psf2wav). One operation in the core has undefined behaviour in C (a shift in `render_noise`); `patch_he.py` pins it to what kode54's x86 builds do.
 
 ## License
 
